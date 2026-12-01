@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3a3a3a"/></marker>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2870f"/></marker>
+    <style>
+      .st{font-family:"JetBrains Mono",Menlo,monospace;font-size:13.5px;font-weight:600;fill:#222}
+      .s{font-size:12px;fill:#666}
+      .lab{font-size:11.5px;fill:#555}
+      .hl{font-size:11.5px;fill:#a16207;font-weight:600}
+      .h{font-size:12px;letter-spacing:.12em;fill:#888;font-weight:600}
+      .box{fill:#fff;stroke:#2b2b2b;stroke-width:1.4}
+      .ok{fill:#edf5f1;stroke:#2f5d50;stroke-width:1.4}
+      .acc{fill:#eef2f8;stroke:#3b5b8c;stroke-width:1.4}
+      .amb{fill:#fffaf0;stroke:#e0b04a;stroke-width:1.4}
+      .gry{fill:#f3f3ef;stroke:#cfcfc8;stroke-width:1.2}
+      .l{stroke:#3a3a3a;stroke-width:1.4;fill:none}
+      .u{stroke:#c2870f;stroke-width:1.4;fill:none;stroke-dasharray:6 4}
+    </style>
+  </defs>
+  <rect width="1200" height="560" fill="#FAFAF8"/>
+  <text x="40" y="48" font-size="22" font-weight="700" fill="#1f1f1f">Job Status Lifecycle</text>
+  <text x="40" y="72" class="s" font-size="12.5">Every listing is one row in jobs.db; db.update_job() rejects any status not in db.STATUSES</text>
+
+  <!-- main path -->
+  <rect x="40" y="200" width="140" height="56" rx="8" class="acc"/><text x="110" y="233" class="st" text-anchor="middle">NEW</text>
+  <rect x="250" y="200" width="150" height="56" rx="8" class="acc"/><text x="325" y="233" class="st" text-anchor="middle">RESOLVED</text>
+  <rect x="470" y="200" width="150" height="56" rx="8" class="acc"/><text x="545" y="233" class="st" text-anchor="middle">ELIGIBLE</text>
+  <rect x="790" y="200" width="160" height="56" rx="8" class="ok"/><text x="870" y="233" class="st" text-anchor="middle">APPLIED</text>
+
+  <path class="l" d="M180 228 H250" marker-end="url(#a)"/><text x="215" y="218" class="lab" text-anchor="middle">resolve</text>
+  <path class="l" d="M400 228 H470" marker-end="url(#a)"/><text x="435" y="218" class="lab" text-anchor="middle">filter</text>
+  <path class="l" d="M620 228 H790" marker-end="url(#a)"/><text x="705" y="218" class="lab" text-anchor="middle">submit + confirmation</text>
+
+  <rect x="690" y="92" width="200" height="60" rx="8" class="box"/>
+  <text x="790" y="117" class="st" text-anchor="middle">DRY_RUN_READY</text>
+  <text x="790" y="137" class="s" text-anchor="middle">filled, screenshot, not sent</text>
+  <path class="l" d="M580 200 V122 H690" marker-end="url(#a)"/><text x="572" y="150" class="lab" text-anchor="end">dry-run, or site type</text><text x="572" y="166" class="lab" text-anchor="end">not yet approved</text>
+
+  <!-- side states -->
+  <rect x="40" y="340" width="150" height="56" rx="8" class="gry"/><text x="115" y="366" class="st" text-anchor="middle">DUPLICATE</text><text x="115" y="384" class="s" text-anchor="middle">same role_key()</text>
+  <rect x="250" y="340" width="170" height="56" rx="8" class="gry"/><text x="335" y="366" class="st" text-anchor="middle">FILTERED_OUT</text><text x="335" y="384" class="s" text-anchor="middle">reason quotes the JD</text>
+  <rect x="540" y="340" width="170" height="56" rx="8" class="amb"/><text x="625" y="366" class="st" text-anchor="middle">NEEDS_YOU</text><text x="625" y="384" class="s" text-anchor="middle">exact question saved</text>
+  <rect x="800" y="340" width="180" height="56" rx="8" class="ok"/><text x="890" y="373" class="st" text-anchor="middle">MANUALLY_APPLIED</text>
+  <rect x="540" y="460" width="170" height="48" rx="8" class="gry"/><text x="625" y="489" class="st" text-anchor="middle">DISMISSED</text>
+
+  <path class="l" d="M110 256 V340" marker-end="url(#a)"/>
+  <path class="l" d="M160 256 V300 H300 V340" marker-end="url(#a)"/><text x="168" y="294" class="lab">pre-filter</text>
+  <path class="l" d="M360 256 V340" marker-end="url(#a)"/>
+  <path class="l" d="M590 256 V340" marker-end="url(#a)"/><text x="598" y="328" class="lab">Blocked</text>
+
+  <!-- human actions -->
+  <path class="u" d="M690 340 V296 H610 V258" marker-end="url(#h)"/><text x="698" y="300" class="hl">Retry</text>
+  <path class="u" d="M420 376 H500 V258" marker-end="url(#h)"/><text x="428" y="394" class="hl">Override</text>
+  <path class="u" d="M710 368 H800" marker-end="url(#h)"/><text x="755" y="360" class="hl" text-anchor="middle">Mark applied</text>
+  <path class="u" d="M625 396 V460" marker-end="url(#h)"/><text x="633" y="432" class="hl">Dismiss</text>
+
+  <!-- outcomes -->
+  <rect x="1000" y="150" width="170" height="262" rx="10" class="box"/>
+  <text x="1016" y="176" class="h">OUTCOME</text>
+  <text x="1016" y="194" class="s">email_tracker.classify()</text>
+  <rect x="1016" y="210" width="138" height="34" rx="6" class="gry"/><text x="1085" y="232" class="st" text-anchor="middle" font-weight="500">waiting</text>
+  <rect x="1016" y="254" width="138" height="34" rx="6" fill="#f3effb" stroke="#7c5cbf"/><text x="1085" y="276" class="st" text-anchor="middle">assessment</text>
+  <rect x="1016" y="298" width="138" height="34" rx="6" class="ok"/><text x="1085" y="320" class="st" text-anchor="middle">interview</text>
+  <rect x="1016" y="342" width="138" height="34" rx="6" fill="#fdf0f0" stroke="#c25555"/><text x="1085" y="364" class="st" text-anchor="middle">rejected</text>
+  <text x="1016" y="400" class="s">manual override sticks</text>
+  <path class="l" d="M950 228 H1000" marker-end="url(#a)"/>
+  <path class="l" d="M980 368 H1000" marker-end="url(#a)"/>
+
+  <!-- legend -->
+  <path class="l" d="M790 480 H830" marker-end="url(#a)"/><text x="840" y="484" class="lab">pipeline stage</text>
+  <path class="u" d="M790 506 H830" marker-end="url(#h)"/><text x="840" y="510" class="lab">your action on the dashboard (htmx POST)</text>
+</svg>

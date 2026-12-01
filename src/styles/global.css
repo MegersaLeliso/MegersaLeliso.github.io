@@ -29,7 +29,8 @@ body { font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiase
 .prose pre { border: 1px solid var(--color-rule); border-radius: 0.5rem; font-size: 0.8125rem; line-height: 1.6; }
 .prose :not(pre) > code { background: #efefea; padding: 0.1em 0.35em; border-radius: 0.25rem; font-weight: 500; }
 .prose :not(pre) > code::before, .prose :not(pre) > code::after { content: none; }
-.prose p:has(> img) + p > em:only-child { display: block; margin-top: -1rem; font-size: 0.875rem; color: var(--color-muted); font-style: normal; }
+/* images may be wrapped in a lightbox link by the page script */
+.prose p:has(> img, > a > img) + p > em:only-child { display: block; margin-top: -1rem; font-size: 0.875rem; color: var(--color-muted); font-style: normal; }
 
 /* Side-by-side image rows inside markdown */
 .prose .img-row { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }

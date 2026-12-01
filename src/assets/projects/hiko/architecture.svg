@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 960" width="1200" height="960" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3a3a3a"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker>
+    <style>
+      .t{font-size:15px;fill:#222;font-weight:600}
+      .tm{font-family:"JetBrains Mono",Menlo,monospace;font-size:13.5px;fill:#222;font-weight:600}
+      .s{font-size:12.5px;fill:#555}
+      .m{font-family:"JetBrains Mono",Menlo,monospace;font-size:12px;fill:#333}
+      .h{font-size:12px;letter-spacing:.12em;fill:#888;font-weight:600}
+      .lab{font-size:11.5px;fill:#666}
+      .box{fill:#fff;stroke:#2b2b2b;stroke-width:1.4}
+      .soft{fill:#f3f3ef;stroke:#cfcfc8;stroke-width:1}
+      .acc{fill:#eef2f8;stroke:#3b5b8c;stroke-width:1.4}
+      .grn{fill:#edf5f1;stroke:#2f5d50;stroke-width:1.4}
+      .amb{fill:#fffaf0;stroke:#e0b04a;stroke-width:1.2}
+      .l{stroke:#3a3a3a;stroke-width:1.4;fill:none}
+      .d{stroke:#999;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+    </style>
+  </defs>
+  <rect width="1200" height="960" fill="#FAFAF8"/>
+  <text x="40" y="48" font-size="22" font-weight="700" fill="#1f1f1f">Hiko — System Architecture</text>
+  <text x="40" y="72" class="s">Local Python pipeline: every listing is one SQLite row whose status moves stage by stage; anything uncertain stops at a human-review queue</text>
+
+  <text x="40" y="118" class="h">SOURCES</text>
+  <text x="280" y="118" class="h">PIPELINE</text>
+  <text x="560" y="118" class="h">FORM ENGINE (PLAYWRIGHT)</text>
+  <text x="940" y="118" class="h">LOCAL STATE</text>
+
+  <!-- Sources -->
+  <rect x="40" y="132" width="200" height="92" rx="10" class="box"/>
+  <text x="56" y="158" class="t">intern-list.com</text>
+  <text x="56" y="178" class="s">Airtable shared views</text>
+  <text x="56" y="202" class="m">/us/swe · /us/ml_ai</text>
+
+  <rect x="40" y="248" width="200" height="80" rx="10" class="box"/>
+  <text x="56" y="274" class="t">jobright.ai</text>
+  <text x="56" y="294" class="s">aggregator link → the</text>
+  <text x="56" y="312" class="s">employer's real apply page</text>
+
+  <rect x="40" y="352" width="200" height="96" rx="10" class="box"/>
+  <text x="56" y="378" class="t">Employer ATS pages</text>
+  <text x="56" y="398" class="s">Greenhouse · Lever · Ashby</text>
+  <text x="56" y="416" class="s">Workday · iCIMS · Oracle</text>
+  <text x="56" y="434" class="s">+ generic career portals</text>
+
+  <rect x="40" y="472" width="200" height="76" rx="10" class="box"/>
+  <text x="56" y="498" class="t">Gmail tab</text>
+  <text x="56" y="518" class="s">same Chrome profile:</text>
+  <text x="56" y="536" class="s">codes + outcome emails</text>
+
+  <!-- Pipeline -->
+  <rect x="280" y="132" width="240" height="468" rx="12" class="box"/>
+  <text x="296" y="158" class="tm">pipeline.py</text>
+
+  <rect x="296" y="172" width="208" height="70" rx="8" class="acc"/>
+  <text x="310" y="194" class="tm">scout()</text>
+  <text x="310" y="212" class="s">scraper.py · httpx</text>
+  <text x="310" y="230" class="s">14-day window, dedupe URL</text>
+
+  <rect x="296" y="257" width="208" height="70" rx="8" class="acc"/>
+  <text x="310" y="279" class="tm">resolve_urls()</text>
+  <text x="310" y="297" class="s">headless Chrome follows</text>
+  <text x="310" y="315" class="s">the link → apply_url</text>
+
+  <rect x="296" y="342" width="208" height="70" rx="8" class="acc"/>
+  <text x="310" y="364" class="tm">run_filter()</text>
+  <text x="310" y="382" class="s">filter.py · check_text()</text>
+  <text x="310" y="400" class="s">quotes the rejecting sentence</text>
+
+  <rect x="296" y="427" width="208" height="70" rx="8" class="acc"/>
+  <text x="310" y="449" class="tm">run_applier_passes()</text>
+  <text x="310" y="467" class="s">applier.py · detect_ats()</text>
+  <text x="310" y="485" class="s">routes · DAILY_LIVE_CAP 50</text>
+
+  <rect x="296" y="512" width="208" height="70" rx="8" class="acc"/>
+  <text x="310" y="534" class="tm">sync()</text>
+  <text x="310" y="552" class="s">email_tracker.py</text>
+  <text x="310" y="570" class="s">classify() → outcome</text>
+
+  <path class="l" d="M400 242 V257" marker-end="url(#a)"/>
+  <path class="l" d="M400 327 V342" marker-end="url(#a)"/>
+  <path class="l" d="M400 412 V427" marker-end="url(#a)"/>
+  <path class="l" d="M400 497 V512" marker-end="url(#a)"/>
+
+  <!-- Form engine -->
+  <rect x="560" y="132" width="340" height="468" rx="12" class="box"/>
+  <text x="576" y="158" class="tm">ats/core.py · fill_form()</text>
+
+  <rect x="576" y="172" width="308" height="56" rx="8" class="grn"/>
+  <text x="590" y="194" class="tm">1 · scan() → formscan.js</text>
+  <text x="590" y="214" class="s">tag every control, recover its real label</text>
+
+  <rect x="576" y="240" width="308" height="104" rx="8" class="grn"/>
+  <text x="590" y="262" class="tm">2 · resolve() → answers.py</text>
+  <text x="590" y="282" class="m">a  profile rules</text>
+  <text x="590" y="300" class="m">b  approved_answers (regex)</text>
+  <text x="590" y="318" class="m">c  _predict() — guarded</text>
+  <text x="590" y="336" class="m" style="fill:#a16207">✕  Answer("block") → stop</text>
+
+  <rect x="576" y="356" width="308" height="56" rx="8" class="grn"/>
+  <text x="590" y="378" class="tm">3 · fill_field()</text>
+  <text x="590" y="398" class="s">type / select / upload · human_pause()</text>
+
+  <rect x="576" y="424" width="308" height="56" rx="8" class="grn"/>
+  <text x="590" y="446" class="tm">4 · re-scan ×3, then verify</text>
+  <text x="590" y="466" class="s">conditional questions, required fields set</text>
+
+  <rect x="576" y="492" width="308" height="56" rx="8" class="grn"/>
+  <text x="590" y="514" class="tm">5 · confirm_submission()</text>
+  <text x="590" y="534" class="s">APPLIED only after CONFIRM_RX matches</text>
+
+  <rect x="576" y="558" width="308" height="30" rx="6" class="amb"/>
+  <text x="590" y="578" class="lab" style="fill:#92400e">raise Blocked → NEEDS_YOU · nothing is guessed</text>
+
+  <path class="l" d="M730 228 V240" marker-end="url(#a)"/>
+  <path class="l" d="M730 344 V356" marker-end="url(#a)"/>
+  <path class="l" d="M730 412 V424" marker-end="url(#a)"/>
+  <path class="l" d="M730 480 V492" marker-end="url(#a)"/>
+
+  <rect x="560" y="616" width="340" height="64" rx="10" class="soft"/>
+  <text x="576" y="640" class="tm">ats/ adapters</text>
+  <text x="576" y="660" class="m" style="font-size:11px">wizard · workday · icims · oracle · accounts</text>
+  <text x="576" y="674" class="m" style="font-size:11px">google_sso · email_verify · captcha · landing</text>
+
+  <!-- Local state -->
+  <rect x="940" y="132" width="220" height="96" rx="10" class="box"/>
+  <text x="956" y="158" class="tm">data/profile.json</text>
+  <text x="956" y="180" class="s">candidate facts, essay</text>
+  <text x="956" y="198" class="s">templates, approved_answers</text>
+  <text x="956" y="216" class="lab">git-ignored</text>
+
+  <rect x="940" y="248" width="220" height="72" rx="10" class="box"/>
+  <text x="956" y="274" class="t">macOS Keychain</text>
+  <text x="956" y="296" class="m">portal_password()</text>
+  <text x="956" y="312" class="lab">secrets_store.py · never in files/logs</text>
+
+  <rect x="940" y="340" width="220" height="72" rx="10" class="box"/>
+  <text x="956" y="366" class="tm">browser_session/</text>
+  <text x="956" y="388" class="s">persistent Chrome profile</text>
+  <text x="956" y="404" class="lab">Google SSO + Gmail sign-ins</text>
+
+  <rect x="940" y="432" width="220" height="72" rx="10" class="box"/>
+  <text x="956" y="458" class="tm">approved_sites.json</text>
+  <text x="956" y="480" class="s">site types allowed to</text>
+  <text x="956" y="496" class="s">submit live (dry-run first)</text>
+
+  <rect x="940" y="524" width="220" height="76" rx="10" class="box"/>
+  <text x="956" y="550" class="tm">logs/screenshots/</text>
+  <text x="956" y="572" class="s">job&lt;ID&gt;_dry.png for review,</text>
+  <text x="956" y="588" class="s">job&lt;ID&gt;_stuck.png on failure</text>
+
+  <!-- Source arrows -->
+  <path class="l" d="M240 178 H268 V207 H296" marker-end="url(#a)"/>
+  <path class="l" d="M240 288 H268 V292 H296" marker-end="url(#a)"/>
+  <path class="l" d="M240 400 H268 V377 H296" marker-end="url(#a)"/>
+  <path class="l" d="M240 510 H268 V547 H296" marker-end="url(#a)"/>
+  <!-- route into engine -->
+  <path class="l" d="M504 462 H540 V200 H576" marker-end="url(#a)"/>
+  <text x="508" y="456" class="lab">route</text>
+  <!-- engine reads -->
+  <path class="d" d="M884 290 H912 V180 H940" marker-end="url(#g)"/>
+  
+  <path class="d" d="M900 648 H920 V284 H940" marker-end="url(#g)"/>
+  <path class="d" d="M920 376 H940" marker-end="url(#g)"/>
+  <path class="d" d="M920 468 H940" marker-end="url(#g)"/>
+  <path class="d" d="M884 534 H920" />
+  <path class="d" d="M920 562 H940" marker-end="url(#g)"/>
+
+  <!-- SQLite -->
+  <rect x="280" y="712" width="620" height="100" rx="12" class="box"/>
+  <text x="296" y="738" class="tm">data/jobs.db · SQLite (WAL)</text>
+  <text x="560" y="738" class="lab">one row per listing — runs stop and resume at any point</text>
+  <text x="296" y="764" class="m">jobs(status, filter_reason, blocker_reason, run_log, outcome, …)</text>
+  <text x="296" y="786" class="m">email_outcomes(msg_key PK → outcome)    role_key() dedupe</text>
+  <text x="296" y="804" class="lab">NEW → RESOLVED → ELIGIBLE → APPLIED · FILTERED_OUT · NEEDS_YOU · DRY_RUN_READY</text>
+
+  <path class="l" d="M400 600 V712" marker-end="url(#a)"/>
+  <text x="392" y="660" class="m" style="font-size:11px" text-anchor="end">db.update_job(status=…)</text>
+  <path class="l" d="M730 680 V712" marker-end="url(#a)"/>
+  <text x="738" y="700" class="lab">run_log · blocker_reason</text>
+
+  <!-- Human in the loop -->
+  <rect x="40" y="712" width="200" height="100" rx="10" class="amb"/>
+  <text x="56" y="738" class="t">You</text>
+  <text x="56" y="760" class="s">answer a blocked question</text>
+  <text x="56" y="778" class="s">once → save as an</text>
+  <text x="56" y="796" class="s">approved_answers rule</text>
+
+  <rect x="40" y="844" width="1120" height="84" rx="12" class="soft"/>
+  <text x="56" y="870" class="tm">dashboard.py · FastAPI + Jinja2 + htmx  (127.0.0.1:8000)</text>
+  <text x="56" y="894" class="m">GET /partials/tab/{needs|applied|filtered}   POST /jobs/{id}/retry   /jobs/{id}/mark-applied   /approve   /run   /needs/rerun</text>
+  <text x="56" y="914" class="s">Polls stats every 4 s · autorun thread starts pipeline.py every 3 h · never overlaps another run (one Chrome profile)</text>
+
+  <path class="l" d="M140 812 V844" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="l" d="M590 812 V844" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="d" d="M1060 844 V608 H478 V603" marker-end="url(#g)"/>
+  <text x="1068" y="740" class="lab">POST /run</text>
+  <text x="1068" y="756" class="lab">spawns</text>
+</svg>

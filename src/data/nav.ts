@@ -12,6 +12,7 @@ export const navGroups: NavGroup[] = [
   {
     label: 'Software Engineering',
     items: [
+      { label: 'Hiko', href: '/projects/hiko/' },
       { label: 'Smart Weather Dashboard', href: '/projects/smart-weather-dashboard/' },
       { label: 'Vehicle Rental Web App', href: '/projects/vehicle-rental-app/' },
     ],

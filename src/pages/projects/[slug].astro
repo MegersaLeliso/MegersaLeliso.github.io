@@ -62,17 +62,77 @@ const { Content } = await render(project);
   )}
 </Base>
 
+<dialog
+  id="lightbox"
+  aria-label="Full-size image"
+  class="m-0 h-dvh max-h-none w-screen max-w-none bg-neutral-950 p-0 backdrop:bg-black/60"
+>
+  <div class="flex h-full w-full flex-col">
+    <div class="flex items-center justify-between gap-4 px-4 py-3 text-[13px] text-white/80 sm:px-6">
+      <a id="lightbox-open" href="#" target="_blank" rel="noopener" class="underline decoration-white/40 underline-offset-4 hover:text-white">Open original ↗</a>
+      <button id="lightbox-close" type="button" class="rounded px-3 py-1.5 text-[14px] font-medium text-white hover:bg-white/10" aria-label="Close image">Close ✕</button>
+    </div>
+    <div id="lightbox-scroll" class="flex flex-1 overflow-auto overscroll-contain px-4 pb-4 sm:px-6 sm:pb-6">
+      <figure class="m-auto">
+        <img id="lightbox-img" alt="" class="mx-auto block h-auto max-w-full rounded-md bg-white" />
+        <figcaption id="lightbox-cap" aria-hidden="true" class="mx-auto mt-3 max-w-[900px] text-center text-[13px] leading-relaxed text-white/75"></figcaption>
+      </figure>
+    </div>
+  </div>
+</dialog>
+
 <script>
-  // Let readers open diagrams and screenshots at full resolution.
+  // Click-to-enlarge lightbox for case-study diagrams and screenshots. Each image is also wrapped in a link to the
+  // full-size file, so middle-click / no-JS still works.
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement;
+  const big = document.getElementById('lightbox-img') as HTMLImageElement;
+  const cap = document.getElementById('lightbox-cap')!;
+  const openLink = document.getElementById('lightbox-open') as HTMLAnchorElement;
+  const scroller = document.getElementById('lightbox-scroll')!;
+  let lastFocus: HTMLElement | null = null;
+
+  const open = (img: HTMLImageElement) => {
+    const src = img.currentSrc || img.src;
+    big.src = src;
+    big.alt = img.alt;
+    cap.textContent = img.alt;
+    openLink.href = src;
+    // tall images (phone shots, long diagrams) open at a readable width and scroll; wide ones fit the screen
+    const tall = img.naturalHeight > img.naturalWidth * 1.3;
+    big.style.maxHeight = tall ? 'none' : 'calc(100dvh - 120px)';
+    big.style.width = tall ? `min(100%, ${Math.round(img.naturalWidth / 2)}px)` : '';
+    lastFocus = document.activeElement as HTMLElement;
+    dialog.showModal();
+    scroller.scrollTo(0, 0);
+    document.body.classList.add('overflow-hidden');
+  };
+  const close = () => dialog.open && dialog.close();
+
+  dialog.addEventListener('close', () => {
+    document.body.classList.remove('overflow-hidden');
+    big.removeAttribute('src');
+    lastFocus?.focus();
+  });
+  document.getElementById('lightbox-close')!.addEventListener('click', close);
+  // click on the dark backdrop (anywhere that isn't the image or the toolbar link) closes
+  dialog.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t !== big && !t.closest('a, button')) close();
+  });
+
   document.querySelectorAll<HTMLImageElement>('[data-zoomable] img').forEach((img) => {
     if (img.closest('a')) return;
     const link = document.createElement('a');
     link.href = img.currentSrc || img.src;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.title = 'Open full size';
+    link.title = 'Click to enlarge';
+    link.setAttribute('aria-label', `Enlarge image: ${img.alt}`);
     img.replaceWith(link);
     link.appendChild(img);
     img.classList.add('cursor-zoom-in');
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let new-tab gestures through
+      e.preventDefault();
+      open(img);
+    });
   });
 </script>
