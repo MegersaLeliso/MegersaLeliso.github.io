@@ -1,7 +1,7 @@
 ---
 title: Stooping Club
 category: Product & Leadership
-order: 3
+order: 5
 summary: Chief Product Officer of a student-run free online chain store in Addis Ababa that moves donated electronics and books to students who need them.
 role: Chief Product Officer
 timeline: Aug 2024 – Present

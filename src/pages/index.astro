@@ -8,10 +8,11 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const featured = projects.find((p) => p.id === 'hiko');
 
 const skills = [
-  { label: 'Languages', items: ['Python', 'Java', 'JavaScript (Node.js)', 'SQL'] },
+  { label: 'Languages', items: ['Python', 'Java', 'JavaScript (Node.js)', 'Swift', 'SQL'] },
   { label: 'Web', items: ['Express.js', 'FastAPI', 'EJS', 'htmx', 'REST APIs', 'HTML / CSS', 'Three.js', 'MapLibre GL JS'] },
-  { label: 'Data', items: ['PostgreSQL', 'SQLite', 'Open-Meteo API'] },
-  { label: 'Practice', items: ['Browser automation (Playwright)', 'Object-oriented design', 'Git / GitHub', 'Claude Code CLI'] },
+  { label: 'macOS', items: ['SwiftUI', 'AppKit'] },
+  { label: 'Data', items: ['PostgreSQL', 'SQLite', 'Open-Meteo API', 'Open Library API'] },
+  { label: 'Practice', items: ['Browser automation (Playwright)', 'LLM APIs with structured output (Gemini, Claude)', 'Testing', 'Object-oriented design', 'Git / GitHub', 'Claude Code CLI'] },
 ];
 ---
 
@@ -29,10 +30,11 @@ const skills = [
           interface someone actually uses.
         </p>
         <p>
-          Recently that has meant Hiko, a Python and Playwright pipeline that handles the repetitive parts of
-          internship applications; a full-stack weather dashboard in Node.js; and a zero-framework vehicle rental
-          system in Java. Outside of code, I'm Chief Product Officer at Stooping Club, a student-run free online
-          chain store in Addis Ababa.
+          Recently that has meant Hiko, a Python and Playwright pipeline that finds internships, tailors a verified
+          résumé to each one and handles the repetitive parts of applying; a full-stack weather dashboard and a
+          PostgreSQL-backed reading log in Node.js; a zero-framework vehicle rental system in Java; and a native
+          macOS study timer in SwiftUI. Outside of code, I'm Chief Product Officer at Stooping Club, a student-run
+          free online chain store in Addis Ababa.
         </p>
       </div>
       <p class="mt-6 text-[14px] text-muted">Poughkeepsie, NY · English, Amharic, Afan Oromo</p>
@@ -66,7 +68,8 @@ const skills = [
           </h2>
           <p class="mt-3 text-[15.5px] leading-[1.7] text-ink/80">
             Every application portal asked me for the same details, so I built a Python + Playwright pipeline that
-            fills them from one profile, verifies each page before submitting, and stops to ask me instead of guessing.
+            pulls listings from four sources, builds a verified one-page résumé for each job, fills forms from one
+            profile, and stops to ask me instead of guessing.
           </p>
           <p class="mt-4 text-[13px] text-muted">{featured.data.stack.slice(0, 5).join(' · ')}</p>
           <p class="mt-4 text-[14.5px] font-medium text-accent">Read the case study →</p>

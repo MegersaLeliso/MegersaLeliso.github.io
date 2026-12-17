@@ -1,7 +1,7 @@
 ---
 title: Vehicle Rental Web App
 category: Software Engineering
-order: 2
+order: 3
 summary: A rental-agency dashboard backed by a hand-built Java HTTP server — no frameworks, just the JDK's HttpServer, a polymorphic domain model, and fixed-capacity data structures.
 role: Solo developer
 timeline: Sept 2026 – Present
