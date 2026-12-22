@@ -37,3 +37,20 @@ body { font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiase
 .prose .img-row img { margin: 0; }
 .prose > p:first-child > em:only-child { display: block; font-size: 0.875rem; color: var(--color-muted); font-style: normal; }
 .prose img[alt*="phone"] { max-width: 300px; margin-inline: auto; }
+
+/* Project views: 30 seconds / Systems */
+.view-tab { margin-bottom: -1px; padding-bottom: 0.625rem; border-bottom: 2px solid transparent; color: var(--color-muted); font-weight: 500; }
+.view-tab:hover { color: var(--color-ink); }
+.view-tab[aria-selected="true"] { border-color: var(--color-accent); color: var(--color-ink); font-weight: 600; }
+.stage-arrow { position: absolute; left: 1.25rem; bottom: -1.125rem; color: var(--color-muted); font-size: 0.8125rem; line-height: 1; }
+.stage-arrow::before { content: "↓"; }
+@media (min-width: 40rem) {
+  .stage-arrow { left: auto; right: -1.0625rem; top: 2.5rem; bottom: auto; }
+  .stage-arrow::before { content: "→"; }
+}
+.prose details { border-bottom: 1px solid var(--color-rule); }
+.prose h3 + p + details { border-top: 1px solid var(--color-rule); }
+.prose summary { cursor: pointer; padding: 0.75rem 0; font-weight: 600; }
+.prose summary:hover { color: var(--color-accent); }
+.prose details p { margin: 0 0 0.75rem; font-size: 0.9375rem; }
+@media print { [data-panel][hidden] { display: block !important; } }

@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Lightbox from '../../../components/Lightbox.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('deepDives')).map((essay) => ({ params: { slug: essay.id }, props: { essay } }));
+}
+
+const { essay } = Astro.props;
+const project = await getEntry('projects', essay.id);
+if (!project) throw new Error(`Deep dive "${essay.id}" has no matching project`);
+const { Content } = await render(essay);
+---
+
+<Base title={essay.data.title} description={essay.data.summary}>
+  <article>
+    <p class="text-[14px]"><a href={`/projects/${project.id}/`} class="font-medium text-accent underline decoration-1 underline-offset-4 hover:text-ink">← {project.data.title} overview</a></p>
+    <h1 class="mt-5 text-[34px] font-semibold leading-[1.15] tracking-tight sm:text-[40px]">{essay.data.title}</h1>
+    <p class="mt-5 text-[18px] leading-[1.65] text-ink/80">{essay.data.summary}</p>
+    <Image src={project.data.cover} alt={project.data.coverAlt} width={1520} class="mt-10 w-full rounded-lg border border-rule" loading="eager" />
+    <div data-zoomable class="prose prose-neutral mt-4 max-w-none prose-headings:font-semibold prose-h2:text-[24px] prose-h3:text-[18px] prose-p:leading-[1.75] prose-li:my-1">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<Lightbox />

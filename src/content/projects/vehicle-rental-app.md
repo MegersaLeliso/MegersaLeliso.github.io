@@ -2,92 +2,86 @@
 title: Vehicle Rental Web App
 category: Software Engineering
 order: 3
-summary: A rental-agency dashboard backed by a hand-built Java HTTP server — no frameworks, just the JDK's HttpServer, a polymorphic domain model, and fixed-capacity data structures.
+summary: "A rental desk on a hand-built Java server. No frameworks, only the JDK."
 role: Solo developer
 timeline: Sept 2026 – Present
-stack: [Java, com.sun.net.httpserver, HTML, JavaScript (fetch)]
+stack: [Java, JDK HttpServer, HTML, JavaScript]
 cover: ../../assets/projects/vehicle-rental-app/rental-confirmed.png
 coverAlt: Metro Wheels dashboard after renting a Toyota Camry for four days, showing $180 in revenue
 links:
-  - label: Source on GitHub
+  - label: Code
     href: https://github.com/MegersaLeliso/vehicle-rental-webapp
+brief:
+  metrics:
+    - { value: "0", label: "frameworks" }
+    - { value: "5", label: "JSON endpoints" }
+    - { value: "3", label: "vehicle types" }
+    - { value: "8 KB", label: "request limit" }
+  pipeline:
+    - { stage: "Request", detail: "Customer, plate, days" }
+    - { stage: "Parse", detail: "Hand-written JSON parser", exit: "400: malformed or too large" }
+    - { stage: "Lock", detail: "Check and update together" }
+    - { stage: "Check", detail: "Each vehicle has its own rules", exit: "400: the reason, in words" }
+    - { stage: "Rent", detail: "Price, record, update" }
+  decisions:
+    - { label: Hard part, text: "Rules that differ in kind: age for a car, license class for a truck." }
+    - { label: Key decision, text: "Each vehicle type owns its pricing and eligibility." }
+    - { label: Trade-off, text: "Everything lives in memory: simple, but a restart clears it." }
+  coverCaption: "After a four-day Camry rental, with sample customers and vehicles."
 ---
 
-*The dispatch console after a four-day Camry rental: availability, revenue and the activity log update from the JSON API.*
+### Who can rent what
 
-## Overview
+The agency never checks the vehicle's type. It asks the vehicle.
 
-Metro Wheels is a small rental agency with cars, motorcycles and trucks. Staff pick a registered customer, a vehicle and a number of days; the server checks availability and eligibility, prices the rental, and records it. The goal was to build the whole stack **without a framework** — so routing, JSON, validation and concurrency are all explicit, readable Java.
+| Vehicle | Rule |
+| :-- | :-- |
+| Car | Age 18 or over |
+| Motorcycle | Age 21 or over, plus helmet certification on some bikes |
+| Truck | Commercial license, at any age |
 
-## Architecture
+### Failure modes
+
+Each drawer is one way this could go wrong, and what stops it.
+
+<details>
+<summary>Two clerks rent the same car</summary>
+
+**Risk:** both see it as available and both succeed.
+
+**Guard:** the server handles one request at a time, and the lookup, check and update also share one lock, so this stays safe if a thread pool is added.
+
+**Code:** [`src/WebServer.java`](https://github.com/MegersaLeliso/vehicle-rental-webapp/blob/main/src/WebServer.java) and [`src/RentalAgency.java`](https://github.com/MegersaLeliso/vehicle-rental-webapp/blob/main/src/RentalAgency.java)
+
+</details>
+
+<details>
+<summary>A rental isn't allowed</summary>
+
+**Risk:** a silent `false` leaves staff guessing.
+
+**Guard:** failures are checked exceptions, so the handler has to turn each one into a message.
+
+**Code:** [`src/EligibilityException.java`](https://github.com/MegersaLeliso/vehicle-rental-webapp/blob/main/src/EligibilityException.java) and [`src/VehicleUnavailableException.java`](https://github.com/MegersaLeliso/vehicle-rental-webapp/blob/main/src/VehicleUnavailableException.java)
+
+</details>
+
+<details>
+<summary>Someone sends a huge request</summary>
+
+**Risk:** one request exhausts the server's memory.
+
+**Guard:** the server reads at most 8 KB plus one byte, then rejects the request.
+
+**Code:** [`src/WebServer.java`](https://github.com/MegersaLeliso/vehicle-rental-webapp/blob/main/src/WebServer.java)
+
+</details>
+
+### Known gaps
+
+- No automated tests yet. Pricing and eligibility rules come first.
+- No database. `RentalHistory` is the class to swap when adding one.
+
+### Architecture
 
 ![Architecture: browser dashboard, Java HttpServer, and in-memory domain model](../../assets/projects/vehicle-rental-app/architecture.svg)
-
-- **HTTP layer.** One `HttpServer` context dispatches on path to five JSON endpoints: `GET /api/vehicles`, `GET /api/customers`, `POST /api/rent`, `POST /api/return`, `GET /api/report`. Request bodies are capped at 8 KB and parsed by a small hand-written JSON parser.
-- **Errors as status codes.** Exceptions map cleanly to HTTP: `IllegalArgumentException` → 400, wrong method → 405 with an `Allow` header, `IllegalStateException` (e.g. a full fleet) → 409, unknown path → 404.
-- **Domain model.** `RentalAgency` composes a `Fleet` and a fixed array of `Customer`s. Each customer owns a `RentalHistory` of `RentalTransaction`s.
-
-## Code highlights
-
-### Polymorphism instead of `if (vehicle instanceof Truck)`
-
-`Vehicle` is abstract; each subclass owns its pricing and eligibility rules. Cars need a renter aged 18+, motorcycles 21+ (plus a helmet certification on some bikes), and trucks ignore age entirely and require a commercial license. The agency never branches on type:
-
-```java
-if (!vehicle.isAvailable()) {
-    throw new VehicleUnavailableException(
-            vehicle.getVehicleType() + " (" + licensePlate + ") is currently rented out.");
-}
-
-// POLYMORPHISM: this calls Car's, Motorcycle's, or Truck's
-// own checkEligibility() implementation
-if (!vehicle.checkEligibility(customer)) {
-    throw new EligibilityException(
-            customer.getName() + " does not meet the eligibility requirements for this "
-                    + vehicle.getVehicleType() + ".");
-}
-
-double cost = vehicle.calculateRentalCost(days);
-RentalTransaction transaction = new RentalTransaction(vehicle, customer, days, cost);
-customer.addRentalRecord(transaction);
-vehicle.rent();
-```
-
-Failures are **checked exceptions**, not `null` or `false`, so the HTTP handler is forced to turn each one into a clear message for the user:
-
-![Eligibility error when a standard-license customer tries to rent a truck](../../assets/projects/vehicle-rental-app/eligibility-error.png)
-
-*Jamie Lee holds a standard license, so the Truck's `checkEligibility()` rejects the rental and the API returns the reason.*
-
-### Fixed-capacity storage with defensive copies
-
-```java
-public class Fleet {
-    private final Vehicle[] vehicles;
-    private int count;
-
-    public void addVehicle(Vehicle vehicle) {
-        Objects.requireNonNull(vehicle, "Vehicle cannot be null.");
-        if (count == vehicles.length) {
-            throw new IllegalStateException("Fleet has reached its vehicle capacity.");
-        }
-        vehicles[count++] = vehicle;
-    }
-
-    public Vehicle[] getAllVehicles() {
-        return Arrays.copyOf(vehicles, count);
-    }
-}
-```
-
-Arrays with an explicit `count` keep memory bounded and make capacity a real business rule (it surfaces as a 409). Getters return copies so no caller can mutate the fleet behind the agency's back.
-
-### Thread safety on a multi-threaded server
-
-`HttpServer` can serve requests concurrently, so every public `RentalAgency` method is `synchronized`, and the rent/return handlers lock on the agency around the whole lookup-then-mutate sequence. Two clerks can't rent the same car at the same time.
-
-## Next steps
-
-- **Persistence.** `RentalHistory` was deliberately written so it's the only class that knows how transactions are stored — the natural seam for swapping arrays for a database.
-- **Tests.** JUnit coverage for each vehicle's pricing and eligibility rules, plus an integration test that drives the five endpoints.
-- **Late returns and mileage.** `addMileage()` already exists on `Vehicle`; wiring it to the return flow would enable mileage- or lateness-based pricing.

@@ -1,0 +1,126 @@
+---
+// Two views of one project. Without JavaScript both are shown, one after the other, and the links jump between them.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  hasDeepDive: boolean;
+}
+const { project, hasDeepDive } = Astro.props;
+const { data } = project;
+const brief = data.brief!;
+const label = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
+const link = 'font-medium text-accent underline decoration-1 underline-offset-4 hover:text-ink';
+---
+
+<div data-views>
+  <div data-viewlist aria-label="Choose a view" class="mt-8 flex gap-6 border-b border-rule text-[14.5px]">
+    <a href="#brief" data-view id="view-brief" class="view-tab">30 seconds</a>
+    <a href="#systems" data-view id="view-systems" class="view-tab">Systems</a>
+  </div>
+
+  <section id="brief" data-panel class="scroll-mt-20 pt-8" aria-labelledby="view-brief">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+      {brief.metrics.map((m) => (
+        <div class="flex flex-col-reverse justify-end">
+          <dt class="mt-1 text-[13px] text-muted">{m.label}</dt>
+          <dd class="font-mono text-[32px] font-medium leading-none tracking-tight">{m.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <ol class="mt-9 grid gap-x-5 gap-y-5 sm:auto-cols-fr sm:grid-flow-col" aria-label="Pipeline">
+      {brief.pipeline.map((p, i) => (
+        <li class="stage relative">
+          <div class="rounded-md border border-ink/70 bg-white px-3 py-2.5 sm:min-h-[96px]">
+            <p class="font-mono text-[13px] font-medium">{p.stage}</p>
+            <p class="mt-1 text-[12.5px] leading-snug text-muted">{p.detail}</p>
+          </div>
+          {i < brief.pipeline.length - 1 && <span class="stage-arrow" aria-hidden="true"></span>}
+          {p.exit && <p class="mt-2 border-l-2 border-amber-600 pl-2.5 text-[12.5px] leading-snug text-amber-900">{p.exit}</p>}
+        </li>
+      ))}
+    </ol>
+
+    <dl class="mt-9 grid gap-y-3 border-y border-rule py-5 text-[15px] sm:grid-cols-[130px_1fr]">
+      {brief.decisions.map((d) => (
+        <>
+          <dt class="font-semibold">{d.label}</dt>
+          <dd class="-mt-2.5 text-ink/85 sm:mt-0">{d.text}</dd>
+        </>
+      ))}
+    </dl>
+
+    <p class="mt-5 text-[13px] text-muted">{data.stack.join(' · ')}</p>
+    <p class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[14.5px]">
+      {data.links.map((l) => <a href={l.href} class={link}>{l.label} ↗</a>)}
+      <a href="#systems" class={link}>Systems view →</a>
+    </p>
+
+    <figure data-zoomable class="mt-10">
+      <Image src={data.cover} alt={data.coverAlt} width={1520} class="w-full rounded-lg border border-rule" />
+      {brief.coverCaption && <figcaption class="mt-3 text-[13.5px] text-muted">{brief.coverCaption}</figcaption>}
+    </figure>
+  </section>
+
+  <section id="systems" data-panel class="scroll-mt-20 pt-8" aria-labelledby="view-systems">
+    <div data-zoomable class="prose prose-neutral max-w-none prose-headings:font-semibold prose-h3:text-[19px] prose-p:leading-[1.7]">
+      <slot />
+    </div>
+    <dl class="mt-10 grid grid-cols-1 gap-5 border-t border-rule pt-6 text-[14px] sm:grid-cols-2">
+      <div><dt class={label}>Role</dt><dd class="mt-1.5">{data.role}</dd></div>
+      <div><dt class={label}>Timeline</dt><dd class="mt-1.5">{data.timeline}</dd></div>
+    </dl>
+    {hasDeepDive && (
+      <p class="mt-8 text-[15px]"><a href={`/projects/${project.id}/deep-dive/`} class={link}>Read the full deep dive →</a></p>
+    )}
+  </section>
+</div>
+
+<script is:inline>
+  // Upgrade the two links into an ARIA tab list. Runs inline so the hidden view never flashes.
+  (() => {
+    const root = document.querySelector('[data-views]');
+    const list = root.querySelector('[data-viewlist]');
+    const tabs = [...list.querySelectorAll('[data-view]')];
+    const panels = [...root.querySelectorAll('[data-panel]')];
+    list.setAttribute('role', 'tablist');
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panels[i].id);
+      panels[i].setAttribute('role', 'tabpanel');
+    });
+    const show = (i) => tabs.forEach((tab, k) => {
+      tab.setAttribute('aria-selected', String(k === i));
+      tab.tabIndex = k === i ? 0 : -1;
+      panels[k].hidden = k !== i;
+    });
+    // A link to anything inside a view opens that view first.
+    const indexFor = (hash) => {
+      let target = null;
+      try { target = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); } catch {}
+      return target ? panels.findIndex((p) => p.contains(target)) : -1;
+    };
+    const go = (i) => { show(i); history.pushState(null, '', '#' + panels[i].id); };
+    root.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href="#brief"], a[href="#systems"]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      go(panels.findIndex((p) => '#' + p.id === a.getAttribute('href')));
+      if (!tabs.includes(a)) { document.querySelector('article').scrollIntoView(); tabs.find((t) => t.tabIndex === 0).focus({ preventScroll: true }); }
+    });
+    list.addEventListener('keydown', (e) => {
+      const at = tabs.indexOf(document.activeElement);
+      const to = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1, ' ': at }[e.key];
+      if (at < 0 || to === undefined) return;
+      e.preventDefault();
+      go(to);
+      tabs[to].focus();
+    });
+    const sync = () => { const i = indexFor(location.hash); if (i >= 0 || !location.hash) show(Math.max(i, 0)); };
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    show(Math.max(indexFor(location.hash), 0));
+  })();
+</script>

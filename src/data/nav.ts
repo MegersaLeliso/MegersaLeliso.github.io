@@ -17,6 +17,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Book Notes', href: '/projects/book-notes/' },
       { label: 'Vehicle Rental Web App', href: '/projects/vehicle-rental-app/' },
       { label: 'StudyHourglass', href: '/projects/studyhourglass/' },
+      { label: "Who's Right?", href: '/projects/who-is-right/' },
     ],
   },
   {
